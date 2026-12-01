@@ -1,0 +1,31 @@
+From 94396e34beea8ab876826474f66a25636ebdd947 Mon Sep 17 00:00:00 2001
+From: Kevin Burkeland <kevin@burke.land>
+Date: Tue, 1 Dec 2026 10:39:09 -0800
+Subject: [PATCH] =?UTF-8?q?MUTATION=20=E2=80=94=20do=20not=20merge:=20D1?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Signed-off-by: Kevin Burkeland <kevin@burke.land>
+---
+ scripts/check_dependencies.py | 4 ----
+ 1 file changed, 4 deletions(-)
+
+diff --git a/scripts/check_dependencies.py b/scripts/check_dependencies.py
+index c9db9d9..c981e9a 100755
+--- a/scripts/check_dependencies.py
++++ b/scripts/check_dependencies.py
+@@ -1389,10 +1389,6 @@ def main():
+         if pkg not in main_used_pkgs:
+             if not check_exception('D7', pkg, '*'):
+                 failures.append(f"D7: Declared dependency '{pkg}' is unused in lib/ or bin/ in {args.pubspec}")
+-    for pkg in sorted(dev_deps):
+-        if pkg not in dev_used_pkgs:
+-            if not check_exception('D7', pkg, '*'):
+-                failures.append(f"D7: Declared dev_dependency '{pkg}' is unused in {args.pubspec}")
+ 
+     # Read pub outdated JSON
+     if not os.path.exists(args.pub_outdated):
+-- 
+2.53.0
+
