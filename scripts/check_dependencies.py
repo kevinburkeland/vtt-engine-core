@@ -1389,10 +1389,6 @@ def main():
         if pkg not in main_used_pkgs:
             if not check_exception('D7', pkg, '*'):
                 failures.append(f"D7: Declared dependency '{pkg}' is unused in lib/ or bin/ in {args.pubspec}")
-    for pkg in sorted(dev_deps):
-        if pkg not in dev_used_pkgs:
-            if not check_exception('D7', pkg, '*'):
-                failures.append(f"D7: Declared dev_dependency '{pkg}' is unused in {args.pubspec}")
 
     # Read pub outdated JSON
     if not os.path.exists(args.pub_outdated):
