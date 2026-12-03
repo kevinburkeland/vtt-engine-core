@@ -112,6 +112,13 @@ jobs:
       - name: 🔒 Verify Test Names Ratchet
         run: python3 -I scripts/check_test_names.py 59d7178dea6527a18a2cac3b7fe0f110fb93717a HEAD
 
+      - name: 🧪 Run Fixture Commit Check Script Self-Tests
+        run: ./scripts/test_check_fixture_commits.sh
+
+      - name: 🔒 Verify Fixture Commits
+        # Baseline 68c0f5c77e5eb47990296d7f99b2f7b70ec58e60 is the Network slice 1 start head.
+        run: python3 -I scripts/check_fixture_commits.py 68c0f5c77e5eb47990296d7f99b2f7b70ec58e60 HEAD
+
       - name: 🧪 Run Mutation Branch Script Self-Tests
         run: ./scripts/test_check_mutation_branches.sh
 
