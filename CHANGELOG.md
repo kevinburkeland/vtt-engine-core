@@ -3,6 +3,9 @@
 One line per slice, newest first. Each line: date, slice name, what changed for a user or a developer.
 Work before Map slice 1.1 (hardening passes 0 to 12) is in the git history.
 
+## 2026-12-03
+- Network slice 1: Step 1 verify zero cs20 mutation branches and confirm 14-day dependency look-ahead passes (Fixes 1.1, 1.2).
+
 ## 2026-12-01
 - Cleanup slice 20: Retire cs19 mutation branch (cs19-d1) and confirm 14-day dependency look-ahead passes (cli_util 0.6.2 verified) (Fixes 1.1, 1.3).
 
