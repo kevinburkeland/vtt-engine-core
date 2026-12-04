@@ -78,6 +78,21 @@ class DiceRollSyncMessage extends IncomingRoomSyncMessage {
   });
 }
 
+/// Batch of recent room dice rolls sent to a newly reachable peer.
+@immutable
+class DiceRollHistorySyncMessage extends IncomingRoomSyncMessage {
+  final List<RoomRoll> rolls;
+  final int refusedCount;
+
+  DiceRollHistorySyncMessage({
+    required super.originNodeId,
+    required super.originSeq,
+    required super.timestamp,
+    required List<RoomRoll> rolls,
+    required this.refusedCount,
+  }) : rolls = List<RoomRoll>.unmodifiable(rolls);
+}
+
 /// Unrecognized or corrupt network payload.
 @immutable
 class UnknownSyncMessage extends IncomingRoomSyncMessage {
@@ -116,6 +131,15 @@ abstract interface class IRoomSyncPayloadPort {
   String serializeOrSetDelta({
     required String campaignId,
     required CrdtOrSet<String> rulesSet,
+    required String originNodeId,
+    required int originSeq,
+    required int timestamp,
+  });
+
+  /// Serializes a batch of recent room dice rolls into an envelope JSON string.
+  String serializeDiceRollHistory({
+    required String roomCode,
+    required List<RoomRoll> rolls,
     required String originNodeId,
     required int originSeq,
     required int timestamp,

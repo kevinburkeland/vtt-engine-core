@@ -4,6 +4,7 @@ One line per slice, newest first. Each line: date, slice name, what changed for 
 Work before Map slice 1.1 (hardening passes 0 to 12) is in the git history.
 
 ## 2026-12-04
+- Network slice 2: Step 5 add DiceRollHistorySyncMessage and IRoomSyncPayloadPort.serializeDiceRollHistory (Fix 5.1).
 - Network slice 2: Step 2 require --slice and single-use allowlist rows in check_fixture_commits.py (FC1-FC17), update fixture_change_allowlist.tsv header, and advance CI baseline to Network slice 2 start head (Fixes 2.1-2.3).
 - Network slice 2: Step 1 verify zero net1 mutation branches and confirm 14-day dependency look-ahead passes after local pub upgrade (shelf_packages_handler 3.0.3, shelf_static 1.2.1) (Fixes 1.1, 1.2).
 

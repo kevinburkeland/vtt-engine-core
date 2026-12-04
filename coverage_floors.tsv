@@ -38,7 +38,7 @@ lib/ports/i_campaign_repository.dart	0.0
 lib/ports/i_character_repository.dart	0.0
 lib/ports/i_network_time_port.dart	0.0
 lib/ports/i_p2p_transport_port.dart	0.0
-lib/ports/i_room_sync_payload_port.dart	0.0
+lib/ports/i_room_sync_payload_port.dart	33.3
 lib/ports/transport_state.dart	0.0
 lib/rules/i_combat_resolver.dart	0.0
 lib/rules/i_ruleset_module.dart	0.0
