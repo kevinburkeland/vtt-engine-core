@@ -9,7 +9,8 @@ import sys
 
 FIXTURE_PREFIX = "test/fixtures/"
 ALLOWLIST_PATH = "fixture_change_allowlist.tsv"
-SUBJECT_RE = re.compile(r"^Fixture change \(Fix (\d+\.\d+)\): ")
+SLICE_RE = re.compile(r"^[a-z]+\d+$")
+SUBJECT_RE = re.compile(r"^Fixture change \(([a-z]+\d+) Fix (\d+\.\d+)\): ")
 FIX_ID_RE = re.compile(r"^\d+\.\d+$")
 
 
@@ -24,20 +25,30 @@ def run_git(args: list[str]) -> subprocess.CompletedProcess[str]:
 
 def parse_allowlist(
     content: str, commit_sha: str
-) -> tuple[set[tuple[str, str]], list[str]]:
-    allowed: set[tuple[str, str]] = set()
+) -> tuple[set[tuple[str, str, str]], list[str]]:
+    allowed: set[tuple[str, str, str]] = set()
     errors: list[str] = []
     for idx, raw_line in enumerate(content.splitlines(), start=1):
         stripped = raw_line.strip()
         if not stripped or stripped.startswith("#"):
             continue
         cols = raw_line.split("\t")
-        if len(cols) != 3:
+        if len(cols) != 4:
             errors.append(
-                f"{commit_sha} {ALLOWLIST_PATH}: line {idx} has {len(cols)} column(s), expected 3 (rule 5)"
+                f"{commit_sha} {ALLOWLIST_PATH}: line {idx} has {len(cols)} column(s), expected 4 (rule 5)"
             )
             continue
-        fix_id, path, reason = cols[0].strip(), cols[1].strip(), cols[2].strip()
+        slice_id, fix_id, path, reason = (
+            cols[0].strip(),
+            cols[1].strip(),
+            cols[2].strip(),
+            cols[3].strip(),
+        )
+        if not SLICE_RE.match(slice_id):
+            errors.append(
+                f"{commit_sha} {ALLOWLIST_PATH}: line {idx} has invalid slice '{slice_id}' (rule 5)"
+            )
+            continue
         if not FIX_ID_RE.match(fix_id):
             errors.append(
                 f"{commit_sha} {ALLOWLIST_PATH}: line {idx} has invalid Fix id '{fix_id}' (rule 5)"
@@ -53,7 +64,7 @@ def parse_allowlist(
                 f"{commit_sha} {ALLOWLIST_PATH}: line {idx} has blank reason (rule 5)"
             )
             continue
-        allowed.add((fix_id, path))
+        allowed.add((slice_id, fix_id, path))
     return allowed, errors
 
 
@@ -65,14 +76,14 @@ def read_blob(rev: str, path: str) -> tuple[str | None, str | None]:
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) != 3:
+    if len(argv) != 5 or argv[1] != "--slice" or not SLICE_RE.match(argv[2]):
         print(
-            "Usage: check_fixture_commits.py <baseline-sha> <head-ref>",
+            "Usage: check_fixture_commits.py --slice <slice> <baseline-sha> <head-ref>",
             file=sys.stderr,
         )
         return 2
 
-    base_ref, head_ref = argv[1], argv[2]
+    expected_slice, base_ref, head_ref = argv[2], argv[3], argv[4]
 
     base_res = run_git(["rev-parse", "--verify", f"{base_ref}^{{commit}}"])
     if base_res.returncode != 0:
@@ -118,6 +129,7 @@ def main(argv: list[str]) -> int:
 
     commits = [c for c in rev_res.stdout.splitlines() if c.strip()]
     fixture_change_count = 0
+    used_rows: dict[tuple[str, str, str], str] = {}
 
     for sha in commits:
         parents_res = run_git(["rev-list", "--parents", "-n", "1", sha])
@@ -184,11 +196,18 @@ def main(argv: list[str]) -> int:
         if not m:
             for path in mod_or_del_fixtures:
                 errors.append(
-                    f"{sha} {path}: fixture modified/deleted without 'Fixture change (Fix <id>): ' subject (rule 1)"
+                    f"{sha} {path}: fixture modified/deleted without 'Fixture change (<slice> Fix <id>): ' subject (rule 1)"
                 )
             continue
 
-        fix_id = m.group(1)
+        commit_slice, fix_id = m.group(1), m.group(2)
+
+        # Rule 7: subject slice must match --slice
+        if commit_slice != expected_slice:
+            for path in mod_or_del_fixtures:
+                errors.append(
+                    f"{sha} {path}: subject slice '{commit_slice}' does not match --slice '{expected_slice}' (rule 7)"
+                )
 
         # Rule 3: no changes outside test/fixtures/
         for _status, path in changes:
@@ -210,10 +229,17 @@ def main(argv: list[str]) -> int:
             continue
 
         for path in mod_or_del_fixtures:
-            if (fix_id, path) not in allowed:
+            row_key = (commit_slice, fix_id, path)
+            if row_key not in allowed:
                 errors.append(
-                    f"{sha} {path}: missing allowlist row for Fix {fix_id} in parent {parent_sha} (rule 2)"
+                    f"{sha} {path}: missing allowlist row for {commit_slice} Fix {fix_id} in parent {parent_sha} (rule 2)"
                 )
+            elif row_key in used_rows:
+                errors.append(
+                    f"{sha} {path}: allowlist row ({commit_slice}, Fix {fix_id}, {path}) already used by commit {used_rows[row_key]} (rule 8)"
+                )
+            else:
+                used_rows[row_key] = sha
 
     if errors:
         for e in errors:
