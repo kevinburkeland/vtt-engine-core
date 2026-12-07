@@ -34,6 +34,9 @@ void main() {
       final ba = CampaignProfile.join(newer, older);
 
       expect(ab, equals(ba));
+      expect(ab.hashCode, equals(ba.hashCode));
+      expect(CampaignProfile.join(base, base), equals(base));
+      expect(base.merge(older), equals(older));
       expect(ab.partyLootItemOf('loot_1'), equals('{"n":"Silver Ring"}'));
       expect(ba.partyLootItemOf('loot_1'), equals('{"n":"Silver Ring"}'));
 

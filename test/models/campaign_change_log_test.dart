@@ -57,6 +57,7 @@ void main() {
         nodeId: 'n1',
       );
       final ev = _makeEvent(1);
+      expect(ev.toString(), contains('ev_0001'));
       final once = base.withEvent(ev);
       final twice = once.withEvent(ev);
       expect(identical(twice, once), isTrue);

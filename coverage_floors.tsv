@@ -21,7 +21,7 @@ lib/models/entity_reference.dart	71.7
 lib/models/generic_item.dart	0.0
 lib/models/generic_tabletop_primitives.dart	1.1
 lib/models/loot_models.dart	76.8
-lib/models/party_event.dart	93.0
+lib/models/party_event.dart	96.4
 lib/models/party_purse.dart	81.8
 lib/models/room_roll.dart	36.5
 lib/models/session_graph/encounter_participant.dart	88.5
