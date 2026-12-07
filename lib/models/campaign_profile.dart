@@ -32,7 +32,11 @@ class CampaignProfile {
   final CrdtLwwRegister<MapGrid?> mapGridRegister;
   final CrdtOrSet<MapToken> mapTokens;
   final CrdtOrSet<MapTokenCell> mapTokenCells;
+  static const int maxPartyStatusSlugLength = 128;
+  static const int maxPartyStatusLength = 262144;
+
   final CrdtOrSet<String> minionOwners;
+  final CrdtOrSet<String> partyStatus;
   final PartyPurse partyPurse;
   final Map<String, PartyPurse> memberPurses;
   final List<PartyEvent> changeLog;
@@ -84,6 +88,7 @@ class CampaignProfile {
     CrdtOrSet<MapToken>? mapTokens,
     CrdtOrSet<MapTokenCell>? mapTokenCells,
     CrdtOrSet<String>? minionOwners,
+    CrdtOrSet<String>? partyStatus,
     this.partyPurse = const PartyPurse.empty(),
     Map<String, PartyPurse> memberPurses = const {},
     List<PartyEvent> changeLog = const [],
@@ -116,6 +121,7 @@ class CampaignProfile {
         mapTokens = mapTokens ?? const CrdtOrSet<MapToken>.empty(),
         mapTokenCells = mapTokenCells ?? const CrdtOrSet<MapTokenCell>.empty(),
         minionOwners = minionOwners ?? const CrdtOrSet<String>.empty(),
+        partyStatus = partyStatus ?? const CrdtOrSet<String>.empty(),
         changeLog = List.unmodifiable(changeLog);
 
   static CrdtOrSet<String> _buildInitialPartyRoster(Iterable<String> ids) {
@@ -424,6 +430,7 @@ class CampaignProfile {
     CrdtOrSet<MapToken>? mapTokens,
     CrdtOrSet<MapTokenCell>? mapTokenCells,
     CrdtOrSet<String>? minionOwners,
+    CrdtOrSet<String>? partyStatus,
     PartyPurse? partyPurse,
     Map<String, PartyPurse>? memberPurses,
     List<PartyEvent>? changeLog,
@@ -498,6 +505,7 @@ class CampaignProfile {
       mapTokens: mapTokens ?? this.mapTokens,
       mapTokenCells: mapTokenCells ?? this.mapTokenCells,
       minionOwners: minionOwners ?? this.minionOwners,
+      partyStatus: partyStatus ?? this.partyStatus,
       partyPurse: partyPurse ?? this.partyPurse,
       memberPurses: memberPurses != null ? Map<String, PartyPurse>.from(memberPurses) : this.memberPurses,
       changeLog:
@@ -598,6 +606,63 @@ class CampaignProfile {
     );
   }
 
+  CampaignProfile withPartyStatus(
+    String characterSlug,
+    String statusJson,
+    HybridLogicalClock ts,
+  ) {
+    if (ts.physicalTime == 0 || ts.nodeId == 'genesis') {
+      throw ArgumentError(
+        'CampaignProfile.withPartyStatus requires an authoritative timestamp '
+        'with physicalTime > 0 and nodeId != "genesis".',
+      );
+    }
+    if (characterSlug.isEmpty ||
+        characterSlug.length > maxPartyStatusSlugLength) {
+      throw ArgumentError.value(
+        characterSlug,
+        'characterSlug',
+        'must be non-empty and at most $maxPartyStatusSlugLength characters',
+      );
+    }
+    if (statusJson.isEmpty || statusJson.length > maxPartyStatusLength) {
+      throw ArgumentError.value(
+        statusJson,
+        'statusJson',
+        'must be non-empty and at most $maxPartyStatusLength characters',
+      );
+    }
+    return copyWith(
+      partyStatus: partyStatus.add(characterSlug, statusJson, ts),
+    );
+  }
+
+  CampaignProfile withoutPartyStatus(
+    String characterSlug,
+    HybridLogicalClock ts,
+  ) {
+    if (ts.physicalTime == 0 || ts.nodeId == 'genesis') {
+      throw ArgumentError(
+        'CampaignProfile.withoutPartyStatus requires an authoritative timestamp '
+        'with physicalTime > 0 and nodeId != "genesis".',
+      );
+    }
+    if (characterSlug.isEmpty ||
+        characterSlug.length > maxPartyStatusSlugLength) {
+      throw ArgumentError.value(
+        characterSlug,
+        'characterSlug',
+        'must be non-empty and at most $maxPartyStatusSlugLength characters',
+      );
+    }
+    return copyWith(
+      partyStatus: partyStatus.remove(characterSlug, ts),
+    );
+  }
+
+  String? partyStatusOf(String characterSlug) =>
+      partyStatus.items[characterSlug]?.value;
+
   List<PlacedMapToken> tokensOnMap(String mapSha256Hex) {
     final result = <({PlacedMapToken placed, HybridLogicalClock timestamp})>[];
     for (final reg in mapTokens.items.values) {
@@ -677,6 +742,9 @@ class CampaignProfile {
     // 1f. Minion Owners: pure CRDT OR-Set join
     final mergedMinionOwners = a.minionOwners.merge(b.minionOwners);
 
+    // 1g. Party Status: pure CRDT OR-Set join
+    final mergedPartyStatus = a.partyStatus.merge(b.partyStatus);
+
     // 2. Party Purse: pure PN-counter CvRDT lattice join across denominations
     final mergedPurse = a.partyPurse.merge(b.partyPurse);
 
@@ -720,6 +788,7 @@ class CampaignProfile {
       mapTokens: mergedMapTokens,
       mapTokenCells: mergedMapTokenCells,
       minionOwners: mergedMinionOwners,
+      partyStatus: mergedPartyStatus,
       partyPurse: mergedPurse,
       memberPurses: mergedMemberPurses,
       changeLog: mergedEvents,
@@ -748,6 +817,7 @@ class CampaignProfile {
           mapTokens == other.mapTokens &&
           mapTokenCells == other.mapTokenCells &&
           minionOwners == other.minionOwners &&
+          partyStatus == other.partyStatus &&
           partyPurse == other.partyPurse &&
           _mapPurseEquality.equals(memberPurses, other.memberPurses) &&
           _listEventEquality.equals(changeLog, other.changeLog);
@@ -768,6 +838,7 @@ class CampaignProfile {
         mapTokens,
         mapTokenCells,
         minionOwners,
+        partyStatus,
         partyPurse,
         _mapPurseEquality.hash(memberPurses),
         _listEventEquality.hash(changeLog),

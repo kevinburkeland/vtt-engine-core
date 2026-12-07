@@ -491,6 +491,19 @@ void main() {
           branchA = branchA.withMinionOwner('minion_base', 'c_a_', unpinHlc);
         }
 
+        final statusSlugs = ['c_base', 'c_extra', 'c_a_'];
+        final statusSlugA = statusSlugs[subRng.nextInt(statusSlugs.length)];
+        final statusActionA = subRng.nextInt(3);
+        if (statusActionA == 1) {
+          branchA = branchA.withPartyStatus(
+            statusSlugA,
+            '{"v":"a_$iter"}',
+            unpinHlc,
+          );
+        } else if (statusActionA == 2) {
+          branchA = branchA.withoutPartyStatus(statusSlugA, unpinHlc);
+        }
+
         // Replica B removes 'c_extra' via changelog, may mutate name, title, description
         final repB = ReplicaId('rep_b_');
         final hlcB = HybridLogicalClock(physicalTime: 1200 + iter, logicalCounter: 1, nodeId: repB.value);
@@ -581,6 +594,18 @@ void main() {
           branchB = branchB.withMinionOwner('minion_base', null, hlcB);
         }
 
+        final statusSlugB = statusSlugs[subRng.nextInt(statusSlugs.length)];
+        final statusActionB = subRng.nextInt(3);
+        if (statusActionB == 1) {
+          branchB = branchB.withPartyStatus(
+            statusSlugB,
+            '{"v":"b_$iter"}',
+            hlcB,
+          );
+        } else if (statusActionB == 2) {
+          branchB = branchB.withoutPartyStatus(statusSlugB, hlcB);
+        }
+
         // Replica C adds a new rule and link, may mutate name, title, description
         final repC = ReplicaId('rep_c_');
         final addHlc = HybridLogicalClock(physicalTime: 1300 + iter, logicalCounter: 1, nodeId: repC.value);
@@ -666,6 +691,18 @@ void main() {
           branchC = branchC.withTokenRemoved(baseToken.id, addHlc);
         } else if (tokenActionC == 4) {
           branchC = branchC.withMinionOwner('minion_base', 'c_c_', addHlc);
+        }
+
+        final statusSlugC = statusSlugs[subRng.nextInt(statusSlugs.length)];
+        final statusActionC = subRng.nextInt(3);
+        if (statusActionC == 1) {
+          branchC = branchC.withPartyStatus(
+            statusSlugC,
+            '{"v":"c_$iter"}',
+            addHlc,
+          );
+        } else if (statusActionC == 2) {
+          branchC = branchC.withoutPartyStatus(statusSlugC, addHlc);
         }
 
         // 1. Idempotence: join(A, A) == A
