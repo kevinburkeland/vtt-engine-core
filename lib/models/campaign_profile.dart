@@ -743,7 +743,7 @@ class CampaignProfile {
     final mergedMinionOwners = a.minionOwners.merge(b.minionOwners);
 
     // 1g. Party Status: pure CRDT OR-Set join
-    final mergedPartyStatus = a.partyStatus.merge(b.partyStatus);
+    final mergedPartyStatus = a.partyStatus;
 
     // 2. Party Purse: pure PN-counter CvRDT lattice join across denominations
     final mergedPurse = a.partyPurse.merge(b.partyPurse);
