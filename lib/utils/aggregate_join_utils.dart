@@ -1,6 +1,7 @@
 import 'package:collection/collection.dart';
 import '../crdt/crdt_or_set.dart';
 import '../models/loot_models.dart';
+import '../models/campaign_profile.dart';
 import '../models/party_event.dart';
 import '../models/entity_link_crdt_set.dart';
 import '../models/session_graph/entity_instance.dart';
@@ -108,16 +109,33 @@ Map<String, dynamic>? joinNullableMap(
 }
 
 /// Merges two audit/change logs deduplicating identical events by ID,
-/// sorting deterministically by timestamp and ID, and failing loudly on
-/// divergent payloads under the same event ID.
-List<PartyEvent> joinChangeLog(List<PartyEvent> a, List<PartyEvent> b) {
-  if (identical(a, b)) return a;
+/// sorting deterministically by timestamp and ID, failing loudly on
+/// divergent payloads under the same event ID, and keeping at most [maxEvents]
+/// newest events.
+List<PartyEvent> joinChangeLog(
+  List<PartyEvent> a,
+  List<PartyEvent> b, {
+  int maxEvents = CampaignProfile.maxChangeLogEvents,
+}) {
+  if (a.isEmpty && b.isEmpty) return const <PartyEvent>[];
   final eventMapA = <String, PartyEvent>{};
   for (final ev in a) {
+    final prev = eventMapA[ev.id];
+    if (prev != null && prev != ev) {
+      throw StateError(
+        'Divergent PartyEvent under same event id "${ev.id}".',
+      );
+    }
     eventMapA[ev.id] = ev;
   }
   final eventMapB = <String, PartyEvent>{};
   for (final ev in b) {
+    final prev = eventMapB[ev.id];
+    if (prev != null && prev != ev) {
+      throw StateError(
+        'Divergent PartyEvent under same event id "${ev.id}".',
+      );
+    }
     eventMapB[ev.id] = ev;
   }
   final allEventIds = <String>{...eventMapA.keys, ...eventMapB.keys};
@@ -143,6 +161,11 @@ List<PartyEvent> joinChangeLog(List<PartyEvent> a, List<PartyEvent> b) {
     if (cmp != 0) return cmp;
     return x.id.compareTo(y.id);
   });
+  if (maxEvents >= 0 && mergedEvents.length > maxEvents) {
+    return List.unmodifiable(
+      mergedEvents.sublist(mergedEvents.length - maxEvents),
+    );
+  }
   return List.unmodifiable(mergedEvents);
 }
 

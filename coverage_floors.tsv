@@ -1,5 +1,5 @@
 path	floor
-TOTAL	72.5
+TOTAL	73.5
 lib/crdt/crdt_equality.dart	100.0
 lib/crdt/crdt_lww_register.dart	88.0
 lib/crdt/crdt_or_set.dart	93.5
@@ -13,7 +13,7 @@ lib/homebrew/ports/i_github_ingestor_port.dart	0.0
 lib/homebrew/value_objects/github_repo_source.dart	97.3
 lib/homebrew/value_objects/ruleset_version.dart	0.0
 lib/models/aggregate_hlc_extractor.dart	100.0
-lib/models/campaign_profile.dart	95.6
+lib/models/campaign_profile.dart	96.7
 lib/models/character_models.dart	40.2
 lib/models/core_types.dart	53.5
 lib/models/entity_link_crdt_set.dart	86.0
@@ -21,7 +21,7 @@ lib/models/entity_reference.dart	71.7
 lib/models/generic_item.dart	0.0
 lib/models/generic_tabletop_primitives.dart	1.1
 lib/models/loot_models.dart	76.8
-lib/models/party_event.dart	77.1
+lib/models/party_event.dart	93.0
 lib/models/party_purse.dart	81.8
 lib/models/room_roll.dart	36.5
 lib/models/session_graph/encounter_participant.dart	88.5
@@ -53,6 +53,6 @@ lib/storage/models/storage_telemetry_report.dart	0.0
 lib/storage/ports/i_campaign_snapshot_serializer_port.dart	0.0
 lib/storage/ports/i_physical_snapshot_port.dart	0.0
 lib/storage/ports/i_storage_durability_port.dart	0.0
-lib/utils/aggregate_join_utils.dart	76.5
+lib/utils/aggregate_join_utils.dart	80.0
 lib/utils/deep_immutable.dart	93.5
 lib/vtt_engine_core.dart	0.0

@@ -24,6 +24,7 @@ List<HybridLogicalClock> extractCampaignProfileTimestamps(CampaignProfile profil
   result.addAll(profile.mapTokenCells.extractTimestamps());
   result.addAll(profile.minionOwners.extractTimestamps());
   result.addAll(profile.partyStatus.extractTimestamps());
+  result.addAll(profile.partyLoot.extractTimestamps());
   result.addAll(extractRoomNodeTimestamps(profile.roomState));
   return result;
 }

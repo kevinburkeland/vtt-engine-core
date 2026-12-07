@@ -34,9 +34,20 @@ class CampaignProfile {
   final CrdtOrSet<MapTokenCell> mapTokenCells;
   static const int maxPartyStatusSlugLength = 128;
   static const int maxPartyStatusLength = 262144;
+  static const int maxPartyLootIdLength = 128;
+  static const int maxPartyLootItemLength = 8192;
+  static const int maxPartyLootItems = 200;
+  static const int maxChangeLogEvents = 200;
+  static const int maxPartyEventIdLength = 128;
+  static const int maxPartyEventRoomCodeLength = 32;
+  static const int maxPartyEventTypeLength = 64;
+  static const int maxPartyEventPlayerNameLength = 256;
+  static const int maxPartyEventDetailsLength = 5000;
+  static const int maxPartyEventEntityIdLength = 128;
 
   final CrdtOrSet<String> minionOwners;
   final CrdtOrSet<String> partyStatus;
+  final CrdtOrSet<String> partyLoot;
   final PartyPurse partyPurse;
   final Map<String, PartyPurse> memberPurses;
   final List<PartyEvent> changeLog;
@@ -89,6 +100,7 @@ class CampaignProfile {
     CrdtOrSet<MapTokenCell>? mapTokenCells,
     CrdtOrSet<String>? minionOwners,
     CrdtOrSet<String>? partyStatus,
+    CrdtOrSet<String>? partyLoot,
     this.partyPurse = const PartyPurse.empty(),
     Map<String, PartyPurse> memberPurses = const {},
     List<PartyEvent> changeLog = const [],
@@ -122,6 +134,7 @@ class CampaignProfile {
         mapTokenCells = mapTokenCells ?? const CrdtOrSet<MapTokenCell>.empty(),
         minionOwners = minionOwners ?? const CrdtOrSet<String>.empty(),
         partyStatus = partyStatus ?? const CrdtOrSet<String>.empty(),
+        partyLoot = partyLoot ?? const CrdtOrSet<String>.empty(),
         changeLog = List.unmodifiable(changeLog);
 
   static CrdtOrSet<String> _buildInitialPartyRoster(Iterable<String> ids) {
@@ -431,6 +444,7 @@ class CampaignProfile {
     CrdtOrSet<MapTokenCell>? mapTokenCells,
     CrdtOrSet<String>? minionOwners,
     CrdtOrSet<String>? partyStatus,
+    CrdtOrSet<String>? partyLoot,
     PartyPurse? partyPurse,
     Map<String, PartyPurse>? memberPurses,
     List<PartyEvent>? changeLog,
@@ -506,6 +520,7 @@ class CampaignProfile {
       mapTokenCells: mapTokenCells ?? this.mapTokenCells,
       minionOwners: minionOwners ?? this.minionOwners,
       partyStatus: partyStatus ?? this.partyStatus,
+      partyLoot: partyLoot ?? this.partyLoot,
       partyPurse: partyPurse ?? this.partyPurse,
       memberPurses: memberPurses != null ? Map<String, PartyPurse>.from(memberPurses) : this.memberPurses,
       changeLog:
@@ -663,6 +678,119 @@ class CampaignProfile {
   String? partyStatusOf(String characterSlug) =>
       partyStatus.items[characterSlug]?.value;
 
+  CampaignProfile withPartyLootItem(
+    String lootId,
+    String itemJson,
+    HybridLogicalClock ts,
+  ) {
+    if (ts.physicalTime == 0 || ts.nodeId == 'genesis') {
+      throw ArgumentError(
+        'CampaignProfile.withPartyLootItem requires an authoritative timestamp '
+        'with physicalTime > 0 and nodeId != "genesis".',
+      );
+    }
+    if (lootId.isEmpty || lootId.length > maxPartyLootIdLength) {
+      throw ArgumentError.value(
+        lootId,
+        'lootId',
+        'must be non-empty and at most $maxPartyLootIdLength characters',
+      );
+    }
+    if (itemJson.isEmpty || itemJson.length > maxPartyLootItemLength) {
+      throw ArgumentError.value(
+        itemJson,
+        'itemJson',
+        'must be non-empty and at most $maxPartyLootItemLength characters',
+      );
+    }
+    return copyWith(
+      partyLoot: partyLoot.add(lootId, itemJson, ts),
+    );
+  }
+
+  CampaignProfile withoutPartyLootItem(
+    String lootId,
+    HybridLogicalClock ts,
+  ) {
+    if (ts.physicalTime == 0 || ts.nodeId == 'genesis') {
+      throw ArgumentError(
+        'CampaignProfile.withoutPartyLootItem requires an authoritative timestamp '
+        'with physicalTime > 0 and nodeId != "genesis".',
+      );
+    }
+    if (lootId.isEmpty || lootId.length > maxPartyLootIdLength) {
+      throw ArgumentError.value(
+        lootId,
+        'lootId',
+        'must be non-empty and at most $maxPartyLootIdLength characters',
+      );
+    }
+    return copyWith(
+      partyLoot: partyLoot.remove(lootId, ts),
+    );
+  }
+
+  String? partyLootItemOf(String lootId) => partyLoot.items[lootId]?.value;
+
+  CampaignProfile withEvent(PartyEvent event) {
+    if (event.id.isEmpty || event.id.length > maxPartyEventIdLength) {
+      throw ArgumentError.value(
+        event.id,
+        'id',
+        'must be non-empty and at most $maxPartyEventIdLength characters',
+      );
+    }
+    if (event.roomCode.length > maxPartyEventRoomCodeLength) {
+      throw ArgumentError.value(
+        event.roomCode,
+        'roomCode',
+        'must be at most $maxPartyEventRoomCodeLength characters',
+      );
+    }
+    if (event.type.length > maxPartyEventTypeLength) {
+      throw ArgumentError.value(
+        event.type,
+        'type',
+        'must be at most $maxPartyEventTypeLength characters',
+      );
+    }
+    if (event.playerName.length > maxPartyEventPlayerNameLength) {
+      throw ArgumentError.value(
+        event.playerName,
+        'playerName',
+        'must be at most $maxPartyEventPlayerNameLength characters',
+      );
+    }
+    if (event.details.length > maxPartyEventDetailsLength) {
+      throw ArgumentError.value(
+        event.details,
+        'details',
+        'must be at most $maxPartyEventDetailsLength characters',
+      );
+    }
+    if (event.entityId != null &&
+        event.entityId!.length > maxPartyEventEntityIdLength) {
+      throw ArgumentError.value(
+        event.entityId,
+        'entityId',
+        'must be at most $maxPartyEventEntityIdLength characters',
+      );
+    }
+    for (final existing in changeLog) {
+      if (existing.id == event.id) {
+        if (existing == event) {
+          return this;
+        }
+        throw StateError(
+          'Divergent PartyEvent under same event id "${event.id}".',
+        );
+      }
+    }
+    return copyWith(
+      changeLog: joinChangeLog(changeLog, [event]),
+    );
+  }
+
   List<PlacedMapToken> tokensOnMap(String mapSha256Hex) {
     final result = <({PlacedMapToken placed, HybridLogicalClock timestamp})>[];
     for (final reg in mapTokens.items.values) {
@@ -696,8 +824,8 @@ class CampaignProfile {
   /// Guarantees idempotence, commutativity, and associativity across all valid states.
   /// Divergent unversioned or incompatible immutable state fails loudly and symmetrically.
   static CampaignProfile join(CampaignProfile a, CampaignProfile b) {
-    if (identical(a, b)) return a;
-    if (a == b) return a;
+    if (identical(a, b) && a.changeLog.length <= maxChangeLogEvents) return a;
+    if (a == b && a.changeLog.length <= maxChangeLogEvents) return a;
 
     final mergedId = joinImmutableId(
       a.id,
@@ -745,6 +873,9 @@ class CampaignProfile {
     // 1g. Party Status: pure CRDT OR-Set join
     final mergedPartyStatus = a.partyStatus.merge(b.partyStatus);
 
+    // 1h. Party Loot: pure CRDT OR-Set join
+    final mergedPartyLoot = a.partyLoot.merge(b.partyLoot);
+
     // 2. Party Purse: pure PN-counter CvRDT lattice join across denominations
     final mergedPurse = a.partyPurse.merge(b.partyPurse);
 
@@ -789,6 +920,7 @@ class CampaignProfile {
       mapTokenCells: mergedMapTokenCells,
       minionOwners: mergedMinionOwners,
       partyStatus: mergedPartyStatus,
+      partyLoot: mergedPartyLoot,
       partyPurse: mergedPurse,
       memberPurses: mergedMemberPurses,
       changeLog: mergedEvents,
@@ -818,6 +950,7 @@ class CampaignProfile {
           mapTokenCells == other.mapTokenCells &&
           minionOwners == other.minionOwners &&
           partyStatus == other.partyStatus &&
+          partyLoot == other.partyLoot &&
           partyPurse == other.partyPurse &&
           _mapPurseEquality.equals(memberPurses, other.memberPurses) &&
           _listEventEquality.equals(changeLog, other.changeLog);
@@ -839,6 +972,7 @@ class CampaignProfile {
         mapTokenCells,
         minionOwners,
         partyStatus,
+        partyLoot,
         partyPurse,
         _mapPurseEquality.hash(memberPurses),
         _listEventEquality.hash(changeLog),

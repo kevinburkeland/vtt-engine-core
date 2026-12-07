@@ -504,6 +504,19 @@ void main() {
           branchA = branchA.withoutPartyStatus(statusSlugA, unpinHlc);
         }
 
+        final lootIds = ['loot_1', 'loot_2', 'loot_3'];
+        final lootIdA = lootIds[subRng.nextInt(lootIds.length)];
+        final lootActionA = subRng.nextInt(3);
+        if (lootActionA == 1) {
+          branchA = branchA.withPartyLootItem(
+            lootIdA,
+            '{"v":"a_$iter"}',
+            unpinHlc,
+          );
+        } else if (lootActionA == 2) {
+          branchA = branchA.withoutPartyLootItem(lootIdA, unpinHlc);
+        }
+
         // Replica B removes 'c_extra' via changelog, may mutate name, title, description
         final repB = ReplicaId('rep_b_');
         final hlcB = HybridLogicalClock(physicalTime: 1200 + iter, logicalCounter: 1, nodeId: repB.value);
@@ -606,6 +619,18 @@ void main() {
           branchB = branchB.withoutPartyStatus(statusSlugB, hlcB);
         }
 
+        final lootIdB = lootIds[subRng.nextInt(lootIds.length)];
+        final lootActionB = subRng.nextInt(3);
+        if (lootActionB == 1) {
+          branchB = branchB.withPartyLootItem(
+            lootIdB,
+            '{"v":"b_$iter"}',
+            hlcB,
+          );
+        } else if (lootActionB == 2) {
+          branchB = branchB.withoutPartyLootItem(lootIdB, hlcB);
+        }
+
         // Replica C adds a new rule and link, may mutate name, title, description
         final repC = ReplicaId('rep_c_');
         final addHlc = HybridLogicalClock(physicalTime: 1300 + iter, logicalCounter: 1, nodeId: repC.value);
@@ -705,24 +730,36 @@ void main() {
           branchC = branchC.withoutPartyStatus(statusSlugC, addHlc);
         }
 
+        final lootIdC = lootIds[subRng.nextInt(lootIds.length)];
+        final lootActionC = subRng.nextInt(3);
+        if (lootActionC == 1) {
+          branchC = branchC.withPartyLootItem(
+            lootIdC,
+            '{"v":"c_$iter"}',
+            addHlc,
+          );
+        } else if (lootActionC == 2) {
+          branchC = branchC.withoutPartyLootItem(lootIdC, addHlc);
+        }
+
         // 1. Idempotence: join(A, A) == A
         final idempA = CampaignProfile.join(branchA, branchA);
-        expect(idempA, equals(branchA), reason: 'Idempotence failed at iter  with seed ');
+        expect(idempA, equals(branchA), reason: 'Idempotence failed at iter $iter with seed $seed');
 
         // 2. Commutativity: join(A, B) == join(B, A)
         final joinAB = CampaignProfile.join(branchA, branchB);
         final joinBA = CampaignProfile.join(branchB, branchA);
-        expect(joinAB, equals(joinBA), reason: 'Commutativity failed at iter  with seed ');
+        expect(joinAB, equals(joinBA), reason: 'Commutativity failed at iter $iter with seed $seed');
 
         // Repeated join convergence
         final repeatedJoinAB = CampaignProfile.join(joinAB, branchB);
-        expect(repeatedJoinAB, equals(joinAB), reason: 'Repeated join idempotence failed at iter ');
+        expect(repeatedJoinAB, equals(joinAB), reason: 'Repeated join idempotence failed at iter $iter');
 
         // 3. Associativity: join(join(A, B), C) == join(A, join(B, C))
         final joinAbThenC = CampaignProfile.join(joinAB, branchC);
         final joinBC = CampaignProfile.join(branchB, branchC);
         final joinAThenBc = CampaignProfile.join(branchA, joinBC);
-        expect(joinAbThenC, equals(joinAThenBc), reason: 'Associativity failed at iter  with seed ');
+        expect(joinAbThenC, equals(joinAThenBc), reason: 'Associativity failed at iter $iter with seed $seed');
 
         // Reconnection permutations: (B+C)+A and (C+A)+B must converge identically
         final joinCaThenB = CampaignProfile.join(CampaignProfile.join(branchC, branchA), branchB);
