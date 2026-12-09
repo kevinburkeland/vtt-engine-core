@@ -1,0 +1,29 @@
+From 24f9df31edfb57ba80e0c7250441c5fe2e0ae623 Mon Sep 17 00:00:00 2001
+From: Kevin Burkeland <kevin@burke.land>
+Date: Wed, 9 Dec 2026 13:01:30 -0800
+Subject: [PATCH] =?UTF-8?q?MUTATION=20=E2=80=94=20do=20not=20merge:=20K1?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Signed-off-by: Kevin Burkeland <kevin@burke.land>
+---
+ lib/models/campaign_profile.dart | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/lib/models/campaign_profile.dart b/lib/models/campaign_profile.dart
+index cf0d508..11338bb 100644
+--- a/lib/models/campaign_profile.dart
++++ b/lib/models/campaign_profile.dart
+@@ -874,7 +874,7 @@ class CampaignProfile {
+     final mergedPartyStatus = a.partyStatus.merge(b.partyStatus);
+ 
+     // 1h. Party Loot: pure CRDT OR-Set join
+-    final mergedPartyLoot = a.partyLoot.merge(b.partyLoot);
++    final mergedPartyLoot = a.partyLoot;
+ 
+     // 2. Party Purse: pure PN-counter CvRDT lattice join across denominations
+     final mergedPurse = a.partyPurse.merge(b.partyPurse);
+-- 
+2.53.0
+
