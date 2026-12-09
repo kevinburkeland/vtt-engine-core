@@ -874,7 +874,7 @@ class CampaignProfile {
     final mergedPartyStatus = a.partyStatus.merge(b.partyStatus);
 
     // 1h. Party Loot: pure CRDT OR-Set join
-    final mergedPartyLoot = a.partyLoot.merge(b.partyLoot);
+    final mergedPartyLoot = a.partyLoot;
 
     // 2. Party Purse: pure PN-counter CvRDT lattice join across denominations
     final mergedPurse = a.partyPurse.merge(b.partyPurse);
