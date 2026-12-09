@@ -3,6 +3,9 @@
 One line per slice, newest first. Each line: date, slice name, what changed for a user or a developer.
 Work before Map slice 1.1 (hardening passes 0 to 12) is in the git history.
 
+## 2026-12-09
+- Network slice 5: Step 1 retire 2 net4 mutation branches (net4-k1, net4-k2), update dev_dependency test floor to ^1.34.0 for the 14-day dependency look-ahead, and advance the fixture commit check baseline to the Network slice 5 start head (--slice net5) (Fixes 1.1-1.3).
+
 ## 2026-12-07
 - Network slice 4: Step 3 add partyLoot CrdtOrSet<String> field, withPartyLootItem/withoutPartyLootItem/partyLootItemOf helpers, loot and event field limits, bounded joinChangeLog and withEvent (newest 200 events), and partyLoot HLC extraction to CampaignProfile (Fix 3.1).
 - Network slice 4: Step 1 retire 1 net3 mutation branch (net3-p1), confirm 14-day dependency look-ahead passes, and advance the fixture commit check baseline to the Network slice 4 start head (--slice net4) (Fixes 1.1-1.3).
