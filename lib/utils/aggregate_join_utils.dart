@@ -163,7 +163,7 @@ List<PartyEvent> joinChangeLog(
   });
   if (maxEvents >= 0 && mergedEvents.length > maxEvents) {
     return List.unmodifiable(
-      mergedEvents.sublist(mergedEvents.length - maxEvents),
+      mergedEvents.sublist(0, maxEvents),
     );
   }
   return List.unmodifiable(mergedEvents);
