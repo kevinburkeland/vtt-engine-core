@@ -1,6 +1,7 @@
 # SRD Compliance Denylist
 # One term per line in plain words. Case-insensitive word matching.
 # Matches across camelCase, snake_case, kebab-case, punctuation, and spaces.
+absorb elements
 acererak
 armor of agathys
 baldur's gate
@@ -29,6 +30,7 @@ heward
 illithid
 keoghtom
 kuo-toa
+kwalish
 leomund
 melf
 mind flayer

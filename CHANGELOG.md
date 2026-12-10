@@ -4,6 +4,7 @@ One line per slice, newest first. Each line: date, slice name, what changed for 
 Work before Map slice 1.1 (hardening passes 0 to 12) is in the git history.
 
 ## 2026-12-10
+- Review fix slice 1: Step 3 add the two newly removed non-SRD terms to compliance/srd_denylist.txt (Fix 3.6).
 - Review fix slice 1: Step 2 verify zero net6 mutation branches, confirm 14-day dependency look-ahead passes, advance the fixture commit check baseline to the Review fix slice 1 start head (--slice rfix1), and enforce the strict gate OK-line check in CI (Fixes 2.1-2.4).
 - Network slice 6: Step 2 verify zero net5 mutation branches, confirm 14-day dependency look-ahead passes, and advance the fixture commit check baseline to the Network slice 6 start head (--slice net6) (Fixes 2.1-2.3).
 
