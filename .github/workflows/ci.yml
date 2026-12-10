@@ -123,8 +123,8 @@ jobs:
         run: ./scripts/test_check_fixture_commits.sh
 
       - name: 🔒 Verify Fixture Commits
-        # Baseline is the Review fix slice 1 start head; --slice names the slice whose rows may be used. Both move at the start of each slice.
-        run: python3 -I scripts/check_fixture_commits.py --slice rfix1 d2cae4c2bdd6d73bba5c9a9c4c6afc73db2dfb67 HEAD
+        # Baseline is the Review fix slice 2 start head; --slice names the slice whose rows may be used. Both move at the start of each slice.
+        run: python3 -I scripts/check_fixture_commits.py --slice rfix2 87dc22e60b12dd9ba10a387e5a8d218dfc6b189e HEAD
 
       - name: 🧪 Run Mutation Branch Script Self-Tests
         run: ./scripts/test_check_mutation_branches.sh
