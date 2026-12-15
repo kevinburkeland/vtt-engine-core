@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   test:
-    name: 🧪 Test Suite (Dart 3.14.2)
+    name: 🧪 Test Suite (Dart 3.14.3)
     runs-on: ubuntu-latest
 
     steps:
@@ -21,10 +21,10 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: 🎯 Set up Dart SDK (3.14.2)
+      - name: 🎯 Set up Dart SDK (3.14.3)
         uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
         with:
-          sdk: '3.14.2'
+          sdk: '3.14.3'
 
       - name: 📦 Install Dependencies
         run: dart pub get
@@ -59,10 +59,10 @@ jobs:
       - name: 📥 Checkout Repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: 🎯 Set up Dart SDK (3.14.2)
+      - name: 🎯 Set up Dart SDK (3.14.3)
         uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
         with:
-          sdk: '3.14.2'
+          sdk: '3.14.3'
 
       - name: 📦 Install Dependencies
         run: dart pub get
@@ -123,8 +123,8 @@ jobs:
         run: ./scripts/test_check_fixture_commits.sh
 
       - name: 🔒 Verify Fixture Commits
-        # Baseline is the Review fix slice 2 start head; --slice names the slice whose rows may be used. Both move at the start of each slice.
-        run: python3 -I scripts/check_fixture_commits.py --slice rfix2 87dc22e60b12dd9ba10a387e5a8d218dfc6b189e HEAD
+        # Baseline is the Network slice 7 start head; --slice names the slice whose rows may be used. Both move at the start of each slice.
+        run: python3 -I scripts/check_fixture_commits.py --slice net7 497d4282adc1f767aad9d0f21db810362a1ddc98 HEAD
 
       - name: 🧪 Run Mutation Branch Script Self-Tests
         run: ./scripts/test_check_mutation_branches.sh
@@ -152,10 +152,10 @@ jobs:
       - name: 📥 Checkout Repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: 🎯 Set up Dart SDK (3.14.2)
+      - name: 🎯 Set up Dart SDK (3.14.3)
         uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
         with:
-          sdk: '3.14.2'
+          sdk: '3.14.3'
 
       - name: 📦 Install Dependencies
         run: dart pub get

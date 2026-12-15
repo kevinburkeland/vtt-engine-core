@@ -3,6 +3,9 @@
 One line per slice, newest first. Each line: date, slice name, what changed for a user or a developer.
 Work before Map slice 1.1 (hardening passes 0 to 12) is in the git history.
 
+## 2026-12-15
+- Network slice 7: Step 1 verify zero rfix2 mutation branches, update target CI Dart SDK from 3.14.2 to 3.14.3 for the 14-day dependency look-ahead, and advance the fixture commit check baseline to the Network slice 7 start head (--slice net7) (Fixes 1.1-1.3).
+
 ## 2026-12-10
 - Review fix slice 2: Step 1 verify zero rfix1 mutation branches, confirm 14-day dependency look-ahead passes after local pub upgrade (http_parser 4.1.3), and advance the fixture commit check baseline to the Review fix slice 2 start head (--slice rfix2) (Fixes 1.1-1.3).
 - Review fix slice 1: Step 3 add the two newly removed non-SRD terms to compliance/srd_denylist.txt (Fix 3.6).
