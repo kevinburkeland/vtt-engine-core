@@ -3639,4 +3639,75 @@ if [ "$rc85b" -eq 0 ] || ! echo "$out85b" | grep -q "E1:"; then
   echo "FAIL DC85b: expected E1 failure after review_by, rc=$rc85b, out=$out85b"; exit 1
 fi
 
-echo "All 85 dependency check self-tests (DC1 - DC85) passed successfully!"
+echo "Running DC86: current: null (new transitive package) fails with clear message..."
+d86="$TMP_DIR/dc86"; setup_base_fixtures "$d86"
+cat << 'EOF' > "$d86/pub_outdated.json"
+{
+  "packages": [
+    {
+      "package": "meta",
+      "kind": "direct",
+      "isDiscontinued": false,
+      "isCurrentRetracted": false,
+      "isCurrentAffectedByAdvisory": false,
+      "current": {"version": "1.19.0"},
+      "resolvable": {"version": "1.19.0"},
+      "latest": {"version": "1.19.0"}
+    },
+    {
+      "package": "cli_util",
+      "kind": "transitive",
+      "isDiscontinued": false,
+      "isCurrentRetracted": false,
+      "isCurrentAffectedByAdvisory": false,
+      "current": null,
+      "resolvable": {"version": "0.6.2"},
+      "latest": {"version": "0.6.2"}
+    }
+  ]
+}
+EOF
+set +e; out86=$(run_check "$d86" 2>&1); rc86=$?; set -e
+if [ "$rc86" -eq 0 ] || ! echo "$out86" | grep -q "New package would be added by an upgrade" || ! echo "$out86" | grep -q "cli_util (resolvable 0.6.2)"; then
+  echo "FAIL DC86: expected clear new-package message for cli_util, rc=$rc86, out=$out86"; exit 1
+fi
+if echo "$out86" | grep -q "Schema failure"; then
+  echo "FAIL DC86: must not print Schema failure for current: null, out=$out86"; exit 1
+fi
+
+echo "Running DC87: control - same document with current set to normal version passes..."
+d87="$TMP_DIR/dc87"; setup_base_fixtures "$d87"
+mkdir -p "$HTTP_ROOT/api/packages/cli_util"
+cat << 'EOF' > "$HTTP_ROOT/api/packages/cli_util.json"
+{"name": "cli_util", "latest": {"version": "0.6.2", "published": "2026-10-01T00:00:00.000Z"}, "versions": [{"version": "0.6.2", "published": "2026-10-01T00:00:00.000Z"}]}
+EOF
+echo '{"advisories": []}' > "$HTTP_ROOT/api/packages/cli_util/advisories.json"
+cat << 'EOF' > "$d87/pub_outdated.json"
+{
+  "packages": [
+    {
+      "package": "meta",
+      "kind": "direct",
+      "isDiscontinued": false,
+      "isCurrentRetracted": false,
+      "isCurrentAffectedByAdvisory": false,
+      "current": {"version": "1.19.0"},
+      "resolvable": {"version": "1.19.0"},
+      "latest": {"version": "1.19.0"}
+    },
+    {
+      "package": "cli_util",
+      "kind": "transitive",
+      "isDiscontinued": false,
+      "isCurrentRetracted": false,
+      "isCurrentAffectedByAdvisory": false,
+      "current": {"version": "0.6.2"},
+      "resolvable": {"version": "0.6.2"},
+      "latest": {"version": "0.6.2"}
+    }
+  ]
+}
+EOF
+out87=$(run_check "$d87" 2>&1) || { echo "FAIL DC87: control with normal current failed: $out87"; exit 1; }
+
+echo "All 87 dependency check self-tests (DC1 - DC87) passed successfully!"

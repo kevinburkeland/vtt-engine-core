@@ -3,6 +3,9 @@
 One line per slice, newest first. Each line: date, slice name, what changed for a user or a developer.
 Work before Map slice 1.1 (hardening passes 0 to 12) is in the git history.
 
+## 2026-12-26
+- Network slice 8: Step 1 verify zero net7 mutation branches, update shared scripts/check_dependencies.py and scripts/test_check_dependencies.sh (DC1-DC87) to report new transitive packages with current: null clearly, update target CI Dart SDK (3.14.4) and dart-lang/setup-dart (v1.9.0) for the 14-day dependency look-ahead, and advance the fixture commit check baseline to the Network slice 8 start head (--slice net8) (Fixes 1.1, 1.2, 1.4, 1.5).
+
 ## 2026-12-15
 - Network slice 7: Step 1 verify zero rfix2 mutation branches, update target CI Dart SDK from 3.14.2 to 3.14.3 for the 14-day dependency look-ahead, and advance the fixture commit check baseline to the Network slice 7 start head (--slice net7) (Fixes 1.1-1.3).
 

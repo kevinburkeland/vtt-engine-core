@@ -264,6 +264,10 @@ def _get_type_name(expected_type):
         return '/'.join(t.__name__ for t in expected_type)
     return expected_type.__name__
 
+class _NewTransitivePackageError(Exception):
+    pass
+
+
 def _access_path(obj, path, input_name, is_opt=False):
     ACCESSED_PATHS.add(path)
     if path not in SCHEMA:
@@ -325,6 +329,8 @@ def _access_path(obj, path, input_name, is_opt=False):
                         print(f"Error: {prefix_code}Schema failure in '{input_name}' at path '{path}': missing '{seg}'.", file=sys.stderr)
                         sys.exit(1)
                     curr = raw[seg]
+                    if curr is None and seg == 'current' and path == 'pub_outdated.packages[].current.version':
+                        raise _NewTransitivePackageError()
         val = curr
     elif rest.startswith('*.'):
         suffix = rest[2:]
@@ -1450,7 +1456,16 @@ def main():
         is_ret = opt(pkg_item, 'pub_outdated.packages[].isCurrentRetracted', args.pub_outdated)
         is_adv = opt(pkg_item, 'pub_outdated.packages[].isCurrentAffectedByAdvisory', args.pub_outdated)
 
-        curr_v = need(pkg_item, 'pub_outdated.packages[].current.version', args.pub_outdated)
+        try:
+            curr_v = need(pkg_item, 'pub_outdated.packages[].current.version', args.pub_outdated)
+        except _NewTransitivePackageError:
+            res_v = need(pkg_item, 'pub_outdated.packages[].resolvable.version', args.pub_outdated)
+            print(
+                f"Error: New package would be added by an upgrade in '{args.pub_outdated}': "
+                f"{pkg_name} (resolvable {res_v}). Update the package that pulls it in, then run pub get.",
+                file=sys.stderr,
+            )
+            sys.exit(1)
         res_v = need(pkg_item, 'pub_outdated.packages[].resolvable.version', args.pub_outdated)
         lat_v = need(pkg_item, 'pub_outdated.packages[].latest.version', args.pub_outdated)
 
